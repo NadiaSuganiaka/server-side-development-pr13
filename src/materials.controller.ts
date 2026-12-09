@@ -5,11 +5,16 @@ import { isPng } from './is-png';
 export function makeUploadController(deps: AppDependencies): RequestHandler {
     return async (req, res, next) => {
         try {
-            // TODO B13-2 (три невеликі дії):
-            // 1. Немає req.file -> 400 FILE_REQUIRED; !isPng(buffer) -> 415 UNSUPPORTED_MEDIA_TYPE.
-            // 2. Подія готова у res.locals.event. Викличте deps.materials.savePng(event.id, file.buffer).
-            // 3. Поверніть 201 з явним вибором id, size, type. Без buffer/path/storedName.
-            throw new ApiError(501, 'IMPLEMENTATION_REQUIRED');
+            const file = req.file;
+            if (!file) {
+                throw new ApiError(400, 'FILE_REQUIRED');
+            }
+            if (!isPng(file.buffer)) {
+                throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE');
+            }
+            const event: EventRecord = res.locals.event;
+            const material = await deps.materials.savePng(event.id, file.buffer);
+            res.status(201).json({ id: material.id, size: material.size, type: material.type });
         }
         catch (error) {
             next(error);
