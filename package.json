@@ -1,0 +1,33 @@
+{
+  "name": "campushub-b-p13-start",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "setup": "node --import tsx scripts/setup.ts",
+    "start": "node --import tsx src/server.ts",
+    "dev": "node --watch --import tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "node --import tsx scripts/check.ts",
+    "tokens": "node --import tsx scripts/tokens.ts"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "jsonwebtoken": "9.0.2",
+    "dotenv": "16.4.7",
+    "cors": "2.8.6",
+    "helmet": "8.0.0",
+    "multer": "2.5.0"
+  },
+  "devDependencies": {
+    "typescript": "5.7.3",
+    "tsx": "4.19.3",
+    "@types/node": "22.13.10",
+    "@types/express": "4.17.21",
+    "@types/jsonwebtoken": "9.0.8",
+    "@types/cors": "2.8.17",
+    "@types/multer": "2.0.0"
+  }
+}

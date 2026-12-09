@@ -1,0 +1,96 @@
+@baseUrl = http://127.0.0.1:3013
+# Скопіюйте значення з npm run tokens.
+@ownerToken = 
+@otherToken = 
+@adminToken = 
+
+### 00 Health
+GET {{baseUrl}}/health
+
+
+### 01 Список до завантаження
+GET {{baseUrl}}/events/1/materials
+Authorization: Bearer {{ownerToken}}
+
+### 02 PNG → 201
+POST {{baseUrl}}/events/1/materials
+Authorization: Bearer {{ownerToken}}
+Content-Type: multipart/form-data; boundary=CampusHubBoundary
+
+--CampusHubBoundary
+Content-Disposition: form-data; name="file"; filename="valid.png"
+Content-Type: image/png
+
+< ./fixtures/valid.png
+--CampusHubBoundary--
+
+### 03 Завеликий PNG → 413
+POST {{baseUrl}}/events/1/materials
+Authorization: Bearer {{ownerToken}}
+Content-Type: multipart/form-data; boundary=CampusHubBoundary
+
+--CampusHubBoundary
+Content-Disposition: form-data; name="file"; filename="too-large.png"
+Content-Type: image/png
+
+< ./fixtures/too-large.png
+--CampusHubBoundary--
+
+### 04 Текст як PNG → 415
+POST {{baseUrl}}/events/1/materials
+Authorization: Bearer {{ownerToken}}
+Content-Type: multipart/form-data; boundary=CampusHubBoundary
+
+--CampusHubBoundary
+Content-Disposition: form-data; name="file"; filename="spoofed.png"
+Content-Type: image/png
+
+< ./fixtures/spoofed.png
+--CampusHubBoundary--
+
+### 05 Список після відмов — без нових записів
+GET {{baseUrl}}/events/1/materials
+Authorization: Bearer {{ownerToken}}
+
+### 06 Сторонній → 403
+POST {{baseUrl}}/events/1/materials
+Authorization: Bearer {{otherToken}}
+Content-Type: multipart/form-data; boundary=CampusHubBoundary
+
+--CampusHubBoundary
+Content-Disposition: form-data; name="file"; filename="valid.png"
+Content-Type: image/png
+
+< ./fixtures/valid.png
+--CampusHubBoundary--
+
+### 07 ADMIN → 201
+POST {{baseUrl}}/events/1/materials
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data; boundary=CampusHubBoundary
+
+--CampusHubBoundary
+Content-Disposition: form-data; name="file"; filename="valid.png"
+Content-Type: image/png
+
+< ./fixtures/valid.png
+--CampusHubBoundary--
+
+### 08 Рівно 1 МіБ → 201 (додатково)
+POST {{baseUrl}}/events/1/materials
+Authorization: Bearer {{ownerToken}}
+Content-Type: multipart/form-data; boundary=CampusHubBoundary
+
+--CampusHubBoundary
+Content-Disposition: form-data; name="file"; filename="boundary.png"
+Content-Type: image/png
+
+< ./fixtures/boundary.png
+--CampusHubBoundary--
+
+### 09 Порожня форма → 400
+POST {{baseUrl}}/events/1/materials
+Authorization: Bearer {{ownerToken}}
+Content-Type: multipart/form-data; boundary=CampusHubBoundary
+
+--CampusHubBoundary--
